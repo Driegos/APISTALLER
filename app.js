@@ -7,7 +7,7 @@ const permissionsRoutes = require('./routes/permissionsRoutes');
 const app = express();
 
 // Configurar conexión a MongoDB
-mongoose.connect('mongodb://127.0.0.1:27017/mi_base_de_datos', {
+mongoose.connect('mongodb://127.0.0.1:27017/TALLERAPP', {
   useNewUrlParser: true,
   useUnifiedTopology: true,
 });

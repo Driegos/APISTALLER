@@ -3,10 +3,45 @@ const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const { validationResult } = require('express-validator');
 const User = require('../models/User');
-
+const nodemailer = require('nodemailer');
 // Registro de usuario
-exports.register = async (req, res) => {
 
+
+const createTransporter = () => {
+  return nodemailer.createTransport({
+    service: 'Gmail',
+    auth: {
+      user: 'dcorderom2@miumg.edu.gt',
+      pass: 'fcovwtuwoxocxqjj',
+    },
+  });
+};
+
+const handleError = (res, err) => {
+  console.error(err.message);
+  res.status(500).send('Error de servidor');
+};
+
+const sendConfirmationEmail = (user) => {
+  const transporter = createTransporter();
+
+  const mailOptions = {
+    from: 'dcorderom2@miumg.edu.gt',
+    to: 'diegomazariegoss@gmail.com',
+    subject: 'Confirmación de registro',
+    text: 'Gracias por registrarte en nuestra plataforma. Tu cuenta ha sido creada con éxito.',
+  };
+
+  transporter.sendMail(mailOptions, (error, info) => {
+    if (error) {
+      handleError(res, error);
+    } else {
+      console.log('Correo de confirmación enviado:', info.response);
+    }
+  });
+};
+
+exports.register = async (req, res) => {
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
     return res.status(400).json({ errors: errors.array() });
@@ -15,7 +50,6 @@ exports.register = async (req, res) => {
   const { username, password } = req.body;
 
   try {
-    // Verificar si el usuario ya existe
     let user = await User.findOne({ username });
 
     if (user) {
@@ -24,31 +58,30 @@ exports.register = async (req, res) => {
 
     user = new User({ username, password });
 
-    // Encriptar la contraseña
     const salt = await bcrypt.genSalt(10);
     user.password = await bcrypt.hash(password, salt);
 
     await user.save();
 
-    // Crear y devolver un token JWT
+    sendConfirmationEmail(user);
+
     const payload = {
       user: {
         id: user.id,
       },
     };
-    
+
     jwt.sign(payload, 'claveSecreta', { expiresIn: 100 }, (err, token) => {
-      if (err) throw err;
-      
-      // Almacena el nuevo token en el campo currentToken del usuario
-      user.currentToken = token;
-      user.save();
-  
-      res.json({ token });
+      if (err) {
+        handleError(res, err);
+      } else {
+        user.currentToken = token;
+        user.save();
+        res.json({ token });
+      }
     });
   } catch (err) {
-    console.error(err.message);
-    res.status(500).send('Error de servidor');
+    handleError(res, err);
   }
 };
 
