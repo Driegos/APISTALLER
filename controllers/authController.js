@@ -4,6 +4,7 @@ const jwt = require('jsonwebtoken');
 const { validationResult } = require('express-validator');
 const User = require('../models/User');
 const nodemailer = require('nodemailer');
+const fs = require('fs');
 // Registro de usuario
 
 
@@ -24,12 +25,12 @@ const handleError = (res, err) => {
 
 const sendConfirmationEmail = (user) => {
   const transporter = createTransporter();
-
+  const htmlContent = fs.readFileSync('correo.html', 'utf-8');
   const mailOptions = {
     from: 'dcorderom2@miumg.edu.gt',
     to: 'diegomazariegoss@gmail.com',
     subject: 'Confirmación de registro',
-    text: 'Gracias por registrarte en nuestra plataforma. Tu cuenta ha sido creada con éxito.',
+    html: htmlContent,
   };
 
   transporter.sendMail(mailOptions, (error, info) => {
