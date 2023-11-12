@@ -17,4 +17,4 @@ COPY . .
 EXPOSE 5000
 
 # Comando para iniciar la aplicación utilizando el script de entrada
-CMD ["/usr/src/app/docker-entrypoint.sh", "node", "app.js"]
+CMD ["npm", "start"]
