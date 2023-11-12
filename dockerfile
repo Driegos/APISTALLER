@@ -1,5 +1,5 @@
 # Utiliza una imagen base de Node.js versión 14
-FROM node:18
+FROM node:14
 
 # Establece el directorio de trabajo
 WORKDIR /app
