@@ -1,5 +1,5 @@
 # Utiliza una imagen base de Node.js versión 14
-FROM node:14
+FROM node:18
 
 # Establece el directorio de trabajo
 WORKDIR /app
@@ -14,7 +14,7 @@ RUN npm install --only=prod
 COPY . .
 
 # Copia el script de entrada al directorio /usr/src/app/
-COPY docker-entrypoint.sh /usr/src/app/
+COPY docker-entrypoint.sh /usr/local/bin/
 
 # Expone el puerto en el que la aplicación se ejecutará
 EXPOSE 5000
