@@ -10,36 +10,30 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set Up Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: 18.18.0
+
+      - name: Install Dependencies
+        run: npm install
+
+      - name: Build and Push Docker Image
+        run: |
+          echo ${{ secrets.DOCKER_TOKEN }} | docker login -u ${{ secrets.DOCKER_USERNAME }} --password-stdin
+          docker build -t apilogin .
+          docker tag apilogin diegomazariegoss/5748455606654:latest
+          docker push diegomazariegoss/5748455606654:latest
+
       - name: Deploy to Oracle Cloud
         env:
           ORACLE_CLOUD_SERVER_IP: ${{ secrets.INSTANCE_IP }}
-          ORACLE_CLOUD_SSH_KEY: "${{ secrets.SSH_PRIVATE_KEY }}"
+          ORACLE_CLOUD_SSH_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
         run: |
-          ssh -i "-----BEGIN RSA PRIVATE KEY-----
-            MIIEowIBAAKCAQEAtYiCbFbJ5Q/KR9O/nu8jwxZfThZB3ZFJHhPZHXL5NLb5BZvk
-            86p+o3W/U4jJlvLxG6TUbRTWN/talHkL+oG4Juyiazibt0VaMdPCjxt5boPQBC9b
-            l9h9ZEf/kpsGKMofn0s1Lr0Wk1xkfl9Vs2W513ZGrXMUI7UPrNgKp+6j5XUYaO2i
-            q6PidECnRZiKDQcd2R5GWd8UbXoF/xrstVCY5OqasQpapxPjGXqXV5PjUx/NbwxZ
-            JVfjK+sxMl6bK48Yv7p85GN9muKWLnjg2Gsd8834hVnwdJNRv9zc3k15qzBEUU+Y
-            xqYPh8LNsXykFfTVl9+RCmlk3MrWv28wpVUrnQIDAQABAoIBABqvJcjKGyReJVRY
-            lm7E5UNciwbd87GflRlkPoJ7L5GlocZGy6lbswDRIp4jWcqkDHgNSyJ7sR+KhZ6U
-            ioO4xLqIBznumMkgWyk+4PcLSVbK7m1nDrYr3wa6JKHGwumFCI/wTLGBnwtrReRj
-            nCPiPKak3q/JXjj/eP3lxe84f4QPanOh4w4LDeqHPKHQjqJjqGcwNbxswm+rIEOb
-            JBvdvKycnST8aAMMcOSKxmZ1bGTyTz237rRVTRtyx72U+XuM4u2H+ah4zPD6Fjle
-            bXiGyiuZsCAeCAkO5KpIjy0I9d0oWvadhBqKUzT8wHEnlzcBTQfUWGA+djeaK7EU
-            sSrOtlsCgYEA22FPCl+T+css8U2pW5/DSjATPOEPBnapM9qBYYJIVCKR09a7Yoa/
-            ye/YqwgjxVGbhReky3I6c9cnoLvAemlGQw3JNOxh3Pf5aJfunun6aWak/BN9Tug4
-            LHGs/QZKAht6eMXqVCmerVL4zH8Ntt/znXCfRXscTVtB6T/bEEHQHP8CgYEA09Xn
-            anIWJ6ANE4wXnW103HlCmuhRKu5/FMwqDA5grdK/n9bupu5KgbR2rPBEogPxXRTm
-            DChwUhELEdsCH7wz2u6uB9+0ob6/DZS3OZM7SVQYqelLUhplRxpPCI107Vjh3WBc
-            EU+YI3haumt5MAdQXm37IYtEJpXCt92PeDBlC2MCgYB1+t4UGRSumNrBpt92m/Pd
-            uP8PlYWMF1KlxVQhSXx2auT8BRZfRVJtWmSujkEWg+3cZLvGgdb3p3TzVyWLb4RO
-            2WIk6R80Q9PIsTSuF+0ItB/0RNL2FaLoG/ZJWRGCEp8Jxn5f5sYkNmQBLi8E82nD
-            eObe6fdtjq9irmm0U4CFpwKBgG1kEYvrfDtcMER+3JcENgvAZr+95mRoIqHnyHLP
-            XeeFZEUzZaw4c6tFON+Xd6m+pX5u01lF7LLEcFX5JcCjnJebF62jPRElgl2OBYwq
-            1rvIPLBJdAbi8JfmIxgEjHQgqQp7vy+FTchLV3bbFwrRTBRncP7ifv/56EKwnGzx
-            eMyHAoGBAMggffJnHBLIRMJnIoPBE5cq56hr3kmn1idIWevavFRKgU9n9FJPqU4X
-            UadvY0KGih2oAOJ0Kj7A67qBtfsqba8D7poj1rHYPof3E2YsKi2Z2apJ4Sn7VbBb
-            q4YMaDaxTfy+OYaR04I9DsYAfRoH8jVI8JoqeqePw49y4so9UwGK
-            -----END RSA PRIVATE KEY-----
-            " -v ubuntu@159.54.138.165
+          ssh -i $ORACLE_CLOUD_SSH_KEY ubuntu@${ORACLE_CLOUD_SERVER_IP} 'docker pull diegomazariegoss/5748455606654:latest'
+          ssh -i $ORACLE_CLOUD_SSH_KEY ubuntu@${ORACLE_CLOUD_SERVER_IP} 'docker stop apilogin || true'
+          ssh -i $ORACLE_CLOUD_SSH_KEY ubuntu@${ORACLE_CLOUD_SERVER_IP} 'docker rm apilogin || true'
+          ssh -i $ORACLE_CLOUD_SSH_KEY ubuntu@${ORACLE_CLOUD_SERVER_IP} 'docker run -d --name apilogin -p 5000:5000 apilogin'
