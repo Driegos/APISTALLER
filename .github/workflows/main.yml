@@ -28,13 +28,12 @@ jobs:
           docker tag apilogin diegomazariegoss/5748455606654:latest
           docker push diegomazariegoss/5748455606654:latest
 
-      - name: Deploy to OCI
-        run: |
-          # Copiar tu aplicación a la instancia OCI
-          scp -i "${{ secrets.SSH_PRIVATE_KEY }}" -r rutacheckout ubuntu@${{ secrets.INSTANCE_IP }}:APISTALLER
-
-          # Conéctate a la instancia y reinicia tu aplicación
-          ssh -i "${{ secrets.SSH_PRIVATE_KEY }}" ubuntu@${{ secrets.INSTANCE_IP }} "cd APISTALLER && docker-compose up -d"
+      - name: Deploy to Oracle Cloud
         env:
-          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
-          INSTANCE_IP: ${{ secrets.INSTANCE_IP }}
+          ORACLE_CLOUD_SERVER_IP: ${{ secrets.INSTANCE_IP }}
+          ORACLE_CLOUD_SSH_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+        run: |
+          ssh -i $ORACLE_CLOUD_SSH_KEY ubuntu@${ORACLE_CLOUD_SERVER_IP} 'docker pull diegomazariegoss/5748455606654:latest'
+          ssh -i $ORACLE_CLOUD_SSH_KEY ubuntu@${ORACLE_CLOUD_SERVER_IP} 'docker stop your_existing_container_name || true'
+          ssh -i $ORACLE_CLOUD_SSH_KEY ubuntu@${ORACLE_CLOUD_SERVER_IP} 'docker rm your_existing_container_name || true'
+          ssh -i $ORACLE_CLOUD_SSH_KEY ubuntu@${ORACLE_CLOUD_SERVER_IP} 'docker run -d --name apilogin -p 80:80 diegomazariegoss/5748455606654:latest'
