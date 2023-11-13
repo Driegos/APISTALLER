@@ -11,8 +11,9 @@ jobs:
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v2
-
+        uses: actions/checkout@v4
+        with:
+          path: ./rutacheckout
       - name: Set Up Node.js
         uses: actions/setup-node@v3
         with:
@@ -31,7 +32,7 @@ jobs:
       - name: Deploy to OCI
         run: |
           # Copiar tu aplicación a la instancia OCI
-          scp -i "${{ secrets.SSH_PRIVATE_KEY }}" -r 5748455606654 ubuntu@${{ secrets.INSTANCE_IP }}:APISTALLER
+          scp -i "${{ secrets.SSH_PRIVATE_KEY }}" -r rutacheckout ubuntu@${{ secrets.INSTANCE_IP }}:APISTALLER
 
           # Conéctate a la instancia y reinicia tu aplicación
           ssh -i "${{ secrets.SSH_PRIVATE_KEY }}" ubuntu@${{ secrets.INSTANCE_IP }} "cd APISTALLER && docker-compose up -d"
