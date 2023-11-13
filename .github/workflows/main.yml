@@ -30,7 +30,11 @@ jobs:
 
       - name: Deploy to OCI
         run: |
-          ssh -i "${{ secrets.SSH_PRIVATE_KEY }}" ubuntu@${{ secrets.INSTANCE_IP }} "docker login -u ${{ secrets.DOCKER_USERNAME }} -p ${{ secrets.DOCKER_TOKEN }} && docker pull diegomazariegoss/5748455606654:latest"
+          # Copiar tu aplicación a la instancia OCI
+          ssh -i "${{ secrets.SSH_PRIVATE_KEY }}" ubuntu@${{ secrets.INSTANCE_IP }} "docker login -u ${{ secrets.DOCKER_USERNAME }} -p ${{ secrets.DOCKER_TOKEN }} && docker pull diegomazariegoss/5748455606654:latest && docker stop apilogin && docker rm apilogin && docker run -d --name apilogin -p 5000:5000 diegomazariegoss/5748455606654:latest"
+
+          # Conéctate a la instancia y reinicia tu aplicación
+          #ssh -i "${{ secrets.SSH_PRIVATE_KEY }}" ubuntu@${{ secrets.INSTANCE_IP }} "cd APISTALLER && docker-compose up -d"
         env:
           SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
           INSTANCE_IP: ${{ secrets.INSTANCE_IP }}
