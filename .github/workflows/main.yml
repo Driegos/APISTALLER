@@ -15,7 +15,7 @@ jobs:
           ORACLE_CLOUD_SERVER_IP: ${{ secrets.INSTANCE_IP }}
           ORACLE_CLOUD_SSH_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
         run: |
-          ssh -i  ${{ secrets.INSTANCE_IP }} ubuntu@${{ secrets.INSTANCE_IP }} 'docker pull diegomazariegoss/5748455606654:latest'
-          ssh -i  ${{ secrets.INSTANCE_IP }} ubuntu@${{ secrets.INSTANCE_IP }} 'docker stop apilogin || true'
-          ssh -i ${{ secrets.INSTANCE_IP }} ubuntu@${{ secrets.INSTANCE_IP }} 'docker rm apilogin || true'
-          ssh -i ${{ secrets.INSTANCE_IP }} ubuntu@${{ secrets.INSTANCE_IP }} 'docker run -d --name apilogin -p 5000:5000 apilogin'
+          ssh -i -o StrictHostKeyChecking=no ${{ secrets.INSTANCE_IP }} ubuntu@${{ secrets.INSTANCE_IP }} 'docker pull diegomazariegoss/5748455606654:latest'
+          ssh -i -o StrictHostKeyChecking=no ${{ secrets.INSTANCE_IP }} ubuntu@${{ secrets.INSTANCE_IP }} 'docker stop apilogin || true'
+          ssh -i -o StrictHostKeyChecking=no ${{ secrets.INSTANCE_IP }} ubuntu@${{ secrets.INSTANCE_IP }} 'docker rm apilogin || true'
+          ssh -i -o StrictHostKeyChecking=no ${{ secrets.INSTANCE_IP }} ubuntu@${{ secrets.INSTANCE_IP }} 'docker run -d --name apilogin -p 5000:5000 apilogin'
