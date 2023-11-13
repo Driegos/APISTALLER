@@ -12,8 +12,7 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
-        with:
-          path: ./rutacheckout
+
       - name: Set Up Node.js
         uses: actions/setup-node@v3
         with:
