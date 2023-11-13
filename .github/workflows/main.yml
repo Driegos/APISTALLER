@@ -15,4 +15,4 @@ jobs:
           ORACLE_CLOUD_SERVER_IP: ${{ secrets.INSTANCE_IP }}
           ORACLE_CLOUD_SSH_KEY: "${{ secrets.SSH_PRIVATE_KEY }}"
         run: |
-          ssh -i "$ORACLE_CLOUD_SSH_KEY" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -v ubuntu@${ORACLE_CLOUD_SERVER_IP} 'docker pull diegomazariegoss/5748455606654:latest'
+          ssh -i "$ORACLE_CLOUD_SSH_KEY" -o "FingerprintHash=sha256" -v ubuntu@${ORACLE_CLOUD_SERVER_IP} 'docker pull diegomazariegoss/5748455606654:latest'
