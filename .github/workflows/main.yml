@@ -23,7 +23,7 @@ jobs:
 
       - name: Deploy to OCI
         run: |
-          oci compute instance launch --image-id ocid1.image.oc1.mx-queretaro-1.aaaaaaaaganyormb5faykrtvpczifvg4lgg6a5krrewujpsklbxvglo5i7cq --availability-domain AD-1 --subnet-id ocid1.subnet.oc1.mx-queretaro-1.aaaaaaaanmnw4v7c6wk3afrjwk2b2xomc5yeff2t5gg2szmfwdqcekvdxvoq --shape VM.Standard.A1.Flex --display-name apitaller --user-data-file user_data.sh
+          oci compute instance launch --image-id  ${{ secrets.IMAGE_ID }} --availability-domain ${{ secrets.AVAILABILITY_DOMAIN }} --subnet-id ${{ secrets.SUBNET_ID }} --shape ${{ secrets.SHAPE }} --display-name apitaller --user-data-file user_data.sh
 
         env:
           SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
