@@ -26,7 +26,7 @@ jobs:
           echo ${{ secrets.DOCKER_TOKEN }} | docker login -u ${{ secrets.DOCKER_USERNAME }} --password-stdin
           docker build -t apilogin .
           docker tag apilogin 5748455606654/apilogin:latest
-          docker push 5748455606654/apilogin:latest
+          docker push diegomazariegoss/5748455606654/apilogin:latest
 
       - name: Deploy to OCI
         run: |
