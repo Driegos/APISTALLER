@@ -31,7 +31,7 @@ jobs:
       - name: Deploy to OCI
         run: |
           # Copiar tu aplicación a la instancia OCI
-          scp -i "${{ secrets.SSH_PRIVATE_KEY }}" -r APISTALLER opc@${{ secrets.INSTANCE_IP }}:/APISTALLER
+          scp -i "${{ secrets.SSH_PRIVATE_KEY }}" -r APISTALLER ubuntu@${{ secrets.INSTANCE_IP }}:/APISTALLER
 
           # Conéctate a la instancia y reinicia tu aplicación
           ssh -i "${{ secrets.SSH_PRIVATE_KEY }}" ubuntu@${{ secrets.INSTANCE_IP }} "cd /APISTALLER && docker-compose up -d"
