@@ -10,24 +10,6 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v4
-
-      - name: Set Up Node.js
-        uses: actions/setup-node@v3
-        with:
-          node-version: 18.18.0
-
-      - name: Install Dependencies
-        run: npm install
-
-      - name: Build and Push Docker Image
-        run: |
-          echo ${{ secrets.DOCKER_TOKEN }} | docker login -u ${{ secrets.DOCKER_USERNAME }} --password-stdin
-          docker build -t apilogin .
-          docker tag apilogin diegomazariegoss/5748455606654:latest
-          docker push diegomazariegoss/5748455606654:latest
-
       - name: Deploy to Oracle Cloud
         env:
           ORACLE_CLOUD_SERVER_IP: ${{ secrets.INSTANCE_IP }}
