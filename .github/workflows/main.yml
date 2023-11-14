@@ -28,11 +28,26 @@ jobs:
           docker tag apilogin diegomazariegoss/5748455606654:latest
           docker push diegomazariegoss/5748455606654:latest
 
-      - name: Deploy to Oracle Cloud
+      - name: Set Up SSH and Store Server Fingerprint
         env:
           ORACLE_CLOUD_SERVER_IP: ${{ secrets.INSTANCE_IP }}
           ORACLE_CLOUD_SSH_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
         run: |
+          mkdir -p ~/.ssh
+          ssh-keyscan -H $ORACLE_CLOUD_SERVER_IP >> ~/.ssh/known_hosts
+          export SERVER_FINGERPRINT=$(ssh-keygen -lf ~/.ssh/known_hosts | awk '{print $2}')
+
+      - name: Deploy to Oracle Cloud
+        env:
+          ORACLE_CLOUD_SERVER_IP: ${{ secrets.INSTANCE_IP }}
+          ORACLE_CLOUD_SSH_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SERVER_FINGERPRINT: ${{ env.SERVER_FINGERPRINT }}
+        run: |
+          # Verificar el fingerprint del servidor antes de la conexión
+          ssh-keyscan -H $ORACLE_CLOUD_SERVER_IP >> ~/.ssh/known_hosts
+          ssh-keygen -lf ~/.ssh/known_hosts | awk '{print $2}' | grep -qF "$SERVER_FINGERPRINT" || { echo "Fingerprint mismatch! Aborting deployment."; exit 1; }
+
+          # Resto de los comandos para implementar en Oracle Cloud
           ssh -i $ORACLE_CLOUD_SSH_KEY ubuntu@${ORACLE_CLOUD_SERVER_IP} 'docker pull diegomazariegoss/5748455606654:latest'
           ssh -i $ORACLE_CLOUD_SSH_KEY ubuntu@${ORACLE_CLOUD_SERVER_IP} 'docker stop apilogin || true'
           ssh -i $ORACLE_CLOUD_SSH_KEY ubuntu@${ORACLE_CLOUD_SERVER_IP} 'docker rm apilogin || true'
