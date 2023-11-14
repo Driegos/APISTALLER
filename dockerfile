@@ -1,5 +1,6 @@
 # Utiliza una imagen base de Node.js versión 14
 FROM node:18-bullseye
+FROM --platform=linux/amd64 imagen-base
 
 # Establece el directorio de trabajo
 WORKDIR /app
