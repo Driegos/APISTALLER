@@ -10,6 +10,24 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set Up Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: 18.18.0
+
+      - name: Install Dependencies
+        run: npm install
+
+      - name: Build and Push Docker Image
+        run: |
+          echo ${{ secrets.DOCKER_TOKEN }} | docker login -u ${{ secrets.DOCKER_USERNAME }} --password-stdin
+          docker build -t apilogin .
+          docker tag apilogin diegomazariegoss/5748455606654:latest
+          docker push diegomazariegoss/5748455606654:latest
+
       - name: Set Up SSH and Store Server Fingerprint
         env:
           ORACLE_CLOUD_SERVER_IP: ${{ secrets.INSTANCE_IP }}
@@ -33,6 +51,6 @@ jobs:
           echo "${{ secrets.SSH_PRIVATE_KEY }}" > ssh_key.pem
           chmod 600 ssh_key.pem
           ssh -i ssh_key.pem ubuntu@${ORACLE_CLOUD_SERVER_IP} 'docker pull diegomazariegoss/5748455606654:latest'
-          # ssh -i $ORACLE_CLOUD_SSH_KEY ubuntu@${ORACLE_CLOUD_SERVER_IP} 'docker stop apilogin || true'
-          # ssh -i $ORACLE_CLOUD_SSH_KEY ubuntu@${ORACLE_CLOUD_SERVER_IP} 'docker rm apilogin || true'
-          # ssh -i $ORACLE_CLOUD_SSH_KEY ubuntu@${ORACLE_CLOUD_SERVER_IP} 'docker run -d --name apilogin -p 5000:5000 apilogin'
+          ssh -i ssh_key.pem  ubuntu@${ORACLE_CLOUD_SERVER_IP} 'docker stop apilogin || true'
+          ssh -i ssh_key.pem  ubuntu@${ORACLE_CLOUD_SERVER_IP} 'docker rm apilogin || true'
+          ssh -i ssh_key.pem  ubuntu@${ORACLE_CLOUD_SERVER_IP} 'docker run -d --name apilogin -p 5000:5000 apilogin'
