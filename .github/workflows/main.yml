@@ -50,7 +50,8 @@ jobs:
           # Resto de los comandos para implementar en Oracle Cloud
           echo "${{ secrets.SSH_PRIVATE_KEY }}" > ssh_key.pem
           chmod 600 ssh_key.pem
+
           ssh -i ssh_key.pem ubuntu@${ORACLE_CLOUD_SERVER_IP} 'docker pull diegomazariegoss/5748455606654:latest'
           ssh -i ssh_key.pem  ubuntu@${ORACLE_CLOUD_SERVER_IP} 'docker stop apilogin || true'
           ssh -i ssh_key.pem  ubuntu@${ORACLE_CLOUD_SERVER_IP} 'docker rm apilogin || true'
-          ssh -i ssh_key.pem  ubuntu@${ORACLE_CLOUD_SERVER_IP} 'docker run -d --name apilogin -p 5000:5000 diegomazariegoss/5748455606654:latest'
+          ssh -i ssh_key.pem  ubuntu@${ORACLE_CLOUD_SERVER_IP} 'docker run -p 5000:5000 diegomazariegoss/5748455606654:latest'
