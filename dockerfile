@@ -1,6 +1,5 @@
 # Utiliza una imagen base de Node.js versión 14
-FROM --platform=linux/arm64 node:14-alpine
-
+FROM node:18-bullseye
 
 # Establece el directorio de trabajo
 WORKDIR /app
@@ -9,7 +8,7 @@ WORKDIR /app
 COPY package*.json ./
 
 # Instala las dependencias (primero copia solo los archivos de dependencias para aprovechar la caché de Docker)
-RUN npm install 
+RUN npm install --only=prod
 
 # Copia el resto de los archivos (para aprovechar la caché de Docker)
 COPY . .
