@@ -9,7 +9,7 @@ WORKDIR /app
 COPY package*.json ./
 
 # Instala las dependencias (primero copia solo los archivos de dependencias para aprovechar la caché de Docker)
-RUN npm install --only=prod
+RUN npm install 
 
 # Copia el resto de los archivos (para aprovechar la caché de Docker)
 COPY . .
