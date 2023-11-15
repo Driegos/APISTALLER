@@ -25,7 +25,7 @@ jobs:
         run: |
           echo ${{ secrets.DOCKER_TOKEN }} | docker login -u ${{ secrets.DOCKER_USERNAME }} --password-stdin
           docker build --platform=linux/arm64 -t diegomazariegoss/5748455606654:latest .
-          docker tag apilogin diegomazariegoss/5748455606654:latest
+          docker tag diegomazariegoss/5748455606654:latest diegomazariegoss/5748455606654:latest
           docker push diegomazariegoss/5748455606654:latest
 
       - name: Set Up SSH and Store Server Fingerprint
