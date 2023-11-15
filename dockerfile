@@ -1,5 +1,5 @@
 # Utiliza una imagen base de Node.js versión 14
-FROM --platform=linux/arm64 node:21-alpine3.18
+FROM node:20.9.0-slim
 
 # Establece el directorio de trabajo
 WORKDIR /app
