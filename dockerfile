@@ -11,7 +11,7 @@ COPY package*.json ./
 RUN npm install --only=prod
 
 # Copia el resto de los archivos (para aprovechar la caché de Docker)
-#COPY . .
+COPY . .
 
 # Expone el puerto en el que la aplicación se ejecutará
 EXPOSE 5000
