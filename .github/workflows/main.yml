@@ -18,17 +18,33 @@ jobs:
         with:
           node-version: 18.18.0
 
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v2
+
+      - name: Set up Docker Buildx
+        id: docker_buildx
+        uses: docker/setup-buildx-action@v1
+
       - name: Install Dependencies
         run: npm install
 
-      - name: Build and Push Docker Image
-        run: |
-          echo ${{ secrets.DOCKER_TOKEN }} | docker login -u ${{ secrets.DOCKER_USERNAME }} --password-stdin
-          docker build -t apilogin .
-          #docker run --rm --privileged multiarch/qemu-user-static --reset -p yes
-          docker build -t diegomazariegoss/5748455606654:latest -f Dockerfile .
-          docker tag apilogin diegomazariegoss/5748455606654:latest
-          docker push diegomazariegoss/5748455606654:latest
+      - name: Login to Docker Hub
+        run: echo ${{ secrets.DOCKER_TOKEN }} | docker login -u ${{ secrets.DOCKER_USERNAME }} --password-stdin
+
+      - name: Build and push Docker image
+        id: build-and-push
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: Dockerfile
+          no-cache: true
+          platforms: linux/amd64,linux/arm64
+          push: ${{ github.event_name != 'pull_request' }}
+          tags: |
+            diegomazariegoss/5748455606654:latest
+
+      - name: Logout from Docker Hub
+        run: docker logout
 
       - name: Set Up SSH and Store Server Fingerprint
         env:
