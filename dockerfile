@@ -2,7 +2,7 @@
 FROM node:18-bullseye
 
 # Establece el directorio de trabajo
-WORKDIR /app
+WORKDIR /
 
 # Copia los archivos de la aplicación
 COPY package*.json ./
