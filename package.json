@@ -1,6 +1,6 @@
 {
   "scripts": {
-    "start": "node tu_archivo_principal.js"
+    "start": "app.js"
   },
   "dependencies": {
     "bcrypt": "^5.1.1",
