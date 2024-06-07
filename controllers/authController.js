@@ -1,70 +1,72 @@
-// controllers/authController.js
-const bcrypt = require('bcrypt');
-const jwt = require('jsonwebtoken');
-const { validationResult } = require('express-validator');
-const User = require('../models/User');
-const nodemailer = require('nodemailer');
-const fs = require('fs');
-// Registro de usuario
+// Importar los módulos necesarios
+const bcrypt = require('bcrypt'); // Para encriptar contraseñas
+const jwt = require('jsonwebtoken'); // Para generar y verificar tokens JWT
+const { validationResult } = require('express-validator'); // Para validar datos de entrada
+const User = require('../models/User'); // Modelo de usuario definido en '../models/User'
+const nodemailer = require('nodemailer'); // Para enviar correos electrónicos
+const fs = require('fs'); // Para leer archivos del sistema de archivos
 
-
+// Función para crear un transportador de nodemailer
 const createTransporter = () => {
   return nodemailer.createTransport({
-    service: 'Gmail',
+    service: 'Gmail', // Utiliza el servicio de Gmail
     auth: {
-      user: 'dcorderom2@miumg.edu.gt',
-      pass: 'fcovwtuwoxocxqjj',
+      user: 'dcorderom2@miumg.edu.gt', // Correo electrónico de autenticación
+      pass: 'fcovwtuwoxocxqjj', // Contraseña de aplicación de Gmail (considerar usar variables de entorno)
     },
   });
 };
 
+// Función para manejar errores
 const handleError = (res, err) => {
-  console.error(err.message);
-  res.status(500).send('Error de servidor');
+  console.error(err.message); // Imprime el mensaje de error en la consola
+  res.status(500).send('Error de servidor'); // Envía una respuesta de error de servidor
 };
 
+// Función para enviar un correo de confirmación
 const sendConfirmationEmail = (user) => {
-  const transporter = createTransporter();
-  const htmlContent = fs.readFileSync('correo.html', 'utf-8');
+  const transporter = createTransporter(); // Crea un transportador de nodemailer
+  const htmlContent = fs.readFileSync('correo.html', 'utf-8'); // Lee el contenido del correo desde un archivo HTML
   const mailOptions = {
-    from: 'dcorderom2@miumg.edu.gt',
-    to: 'diegomazariegoss@gmail.com',
-    subject: 'Confirmación de registro',
-    html: htmlContent,
+    from: 'dcorderom2@miumg.edu.gt', // Dirección de correo del remitente
+    to: 'diegomazariegoss@gmail.com', // Dirección de correo del destinatario (considerar parametrizar)
+    subject: 'Confirmación de registro', // Asunto del correo
+    html: htmlContent, // Contenido HTML del correo
   };
 
   transporter.sendMail(mailOptions, (error, info) => {
     if (error) {
-      handleError(res, error);
+      handleError(res, error); // Maneja el error si ocurre
     } else {
-      console.log('Correo de confirmación enviado:', info.response);
+      console.log('Correo de confirmación enviado:', info.response); // Muestra un mensaje de éxito
     }
   });
 };
 
+// Método para registrar un usuario
 exports.register = async (req, res) => {
-  const errors = validationResult(req);
+  const errors = validationResult(req); // Valida los datos de entrada
   if (!errors.isEmpty()) {
-    return res.status(400).json({ errors: errors.array() });
+    return res.status(400).json({ errors: errors.array() }); // Si hay errores, devuelve una respuesta con los errores
   }
 
-  const { username, password } = req.body;
+  const { username, password } = req.body; // Extrae el nombre de usuario y la contraseña del cuerpo de la solicitud
 
   try {
-    let user = await User.findOne({ username });
+    let user = await User.findOne({ username }); // Busca si el usuario ya existe
 
     if (user) {
-      return res.status(400).json({ msg: 'El usuario ya existe' });
+      return res.status(400).json({ msg: 'El usuario ya existe' }); // Si el usuario existe, devuelve un mensaje de error
     }
 
-    user = new User({ username, password });
+    user = new User({ username, password }); // Crea un nuevo usuario
 
-    const salt = await bcrypt.genSalt(10);
-    user.password = await bcrypt.hash(password, salt);
+    const salt = await bcrypt.genSalt(10); // Genera una sal para encriptar la contraseña
+    user.password = await bcrypt.hash(password, salt); // Encripta la contraseña
 
-    await user.save();
+    await user.save(); // Guarda el usuario en la base de datos
 
-    sendConfirmationEmail(user);
+    sendConfirmationEmail(user); // Envía un correo de confirmación
 
     const payload = {
       user: {
@@ -74,33 +76,33 @@ exports.register = async (req, res) => {
 
     jwt.sign(payload, 'claveSecreta', { expiresIn: 100 }, (err, token) => {
       if (err) {
-        handleError(res, err);
+        handleError(res, err); // Maneja el error si ocurre
       } else {
-        user.currentToken = token;
-        user.save();
-        res.json({ token });
+        user.currentToken = token; // Almacena el token en el usuario
+        user.save(); // Guarda el usuario con el token actualizado
+        res.json({ token }); // Devuelve el token como respuesta
       }
     });
   } catch (err) {
-    handleError(res, err);
+    handleError(res, err); // Maneja cualquier error que ocurra
   }
 };
 
-// Inicio de sesión de usuario
+// Método para iniciar sesión de un usuario
 exports.login = async (req, res) => {
-  const { username, password } = req.body;
+  const { username, password } = req.body; // Extrae el nombre de usuario y la contraseña del cuerpo de la solicitud
 
   try {
-    let user = await User.findOne({ username });
+    let user = await User.findOne({ username }); // Busca si el usuario existe
 
     if (!user) {
-      return res.status(400).json({ msg: 'Credenciales no válidas' });
+      return res.status(400).json({ msg: 'Credenciales no válidas' }); // Si el usuario no existe, devuelve un mensaje de error
     }
 
-    const isMatch = await bcrypt.compare(password, user.password);
+    const isMatch = await bcrypt.compare(password, user.password); // Compara la contraseña proporcionada con la almacenada
 
     if (!isMatch) {
-      return res.status(400).json({ msg: 'Credenciales no válidas' });
+      return res.status(400).json({ msg: 'Credenciales no válidas' }); // Si las contraseñas no coinciden, devuelve un mensaje de error
     }
 
     const payload = {
@@ -114,25 +116,25 @@ exports.login = async (req, res) => {
       
       // Almacena el nuevo token en el campo currentToken del usuario
       user.currentToken = token;
-      user.save();
+      user.save(); // Guarda el usuario con el token actualizado
   
-      res.json({ token });
+      res.json({ token }); // Devuelve el token como respuesta
     });
   
   } catch (err) {
-    console.error(err.message);
-    res.status(500).send('Error de servidor');
+    console.error(err.message); // Imprime el mensaje de error en la consola
+    res.status(500).send('Error de servidor'); // Envía una respuesta de error de servidor
   }
 };
 
-// Obtener el usuario actual
+// Método para obtener el usuario actual
 exports.getUser = async (req, res) => {
   try {
-    const user = await User.findById(req.user.id).select('-password');
-    res.json(user);
+    const user = await User.findById(req.user.id).select('-password'); // Busca el usuario por su ID y excluye la contraseña
+    res.json(user); // Devuelve el usuario como respuesta
   } catch (err) {
-    console.error(err.message);
-    res.status(500).send('Error de servidor');
+    console.error(err.message); // Imprime el mensaje de error en la consola
+    res.status(500).send('Error de servidor'); // Envía una respuesta de error de servidor
   }
 };
 
