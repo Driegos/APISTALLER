@@ -6,6 +6,10 @@ const User = require('../models/User'); // Modelo de usuario definido en '../mod
 const nodemailer = require('nodemailer'); // Para enviar correos electrónicos
 const fs = require('fs'); // Para leer archivos del sistema de archivos
 // Función para crear un transportador de nodemailer
+const path = require('path');
+
+
+
 const createTransporter = () => {
   return nodemailer.createTransport({
     service: 'Gmail', // Utiliza el servicio de Gmail
@@ -25,7 +29,8 @@ const handleError = (res, err) => {
 // Función para enviar un correo de confirmación
 const sendConfirmationEmail = (user) => {
   const transporter = createTransporter(); // Crea un transportador de nodemailer
-  const htmlContent = fs.readFileSync('correo.html', 'utf-8'); // Lee el contenido del correo desde un archivo HTML
+  const filePath = path.join(__dirname, '../tools/correo.html');
+  const htmlContent =  fs.readFileSync(filePath, 'utf-8'); // Lee el contenido del correo desde un archivo HTML
   const mailOptions = {
     from: 'dcorderom2@miumg.edu.gt', // Dirección de correo del remitente
     to: 'diegomazariegoss@gmail.com', // Dirección de correo del destinatario (considerar parametrizar)
