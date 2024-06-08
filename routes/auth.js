@@ -5,6 +5,7 @@ const router = express.Router();
 const { body } = require('express-validator');
 const authMiddleware = require('../middleware/authMiddleware');
 const authController = require('../controllers/authController');
+const loginController = require('../controllers/loginController');
 const meController = require('../controllers/meController'); // Importa el nuevo controlador
 
 
@@ -17,10 +18,7 @@ router.post(
   authController.register
 );
 
-router.post('/login', authController.login);
-// Ruta para obtener los detalles del usuario autenticado
-
-// router.get('/me', authMiddleware.verifyToken, meController.getAuthenticatedUser);
+router.post('/login', loginController.login);
 
 router.get('/me', authMiddleware.verifyToken, authController.getUser);
 

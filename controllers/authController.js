@@ -5,7 +5,6 @@ const { validationResult } = require('express-validator'); // Para validar datos
 const User = require('../models/User'); // Modelo de usuario definido en '../models/User'
 const nodemailer = require('nodemailer'); // Para enviar correos electrónicos
 const fs = require('fs'); // Para leer archivos del sistema de archivos
-
 // Función para crear un transportador de nodemailer
 const createTransporter = () => {
   return nodemailer.createTransport({
@@ -88,45 +87,6 @@ exports.register = async (req, res) => {
   }
 };
 
-// Método para iniciar sesión de un usuario
-exports.login = async (req, res) => {
-  const { username, password } = req.body; // Extrae el nombre de usuario y la contraseña del cuerpo de la solicitud
-
-  try {
-    let user = await User.findOne({ username }); // Busca si el usuario existe
-
-    if (!user) {
-      return res.status(400).json({ msg: 'Credenciales no válidas' }); // Si el usuario no existe, devuelve un mensaje de error
-    }
-
-    const isMatch = await bcrypt.compare(password, user.password); // Compara la contraseña proporcionada con la almacenada
-
-    if (!isMatch) {
-      return res.status(400).json({ msg: 'Credenciales no válidas' }); // Si las contraseñas no coinciden, devuelve un mensaje de error
-    }
-
-    const payload = {
-      user: {
-        id: user.id,
-      },
-    };
-
-    jwt.sign(payload, 'claveSecreta', { expiresIn: 100 }, (err, token) => {
-      if (err) throw err;
-      
-      // Almacena el nuevo token en el campo currentToken del usuario
-      user.currentToken = token;
-      user.save(); // Guarda el usuario con el token actualizado
-  
-      res.json({ token }); // Devuelve el token como respuesta
-    });
-  
-  } catch (err) {
-    console.error(err.message); // Imprime el mensaje de error en la consola
-    res.status(500).send('Error de servidor'); // Envía una respuesta de error de servidor
-  }
-};
-
 // Método para obtener el usuario actual
 exports.getUser = async (req, res) => {
   try {
@@ -147,13 +107,6 @@ exports.getUser = async (req, res) => {
 
 //    Esto registrará un nuevo usuario con el nombre de usuario "usuario2" y la contraseña "contraseña456".
 
-// 2. **Inicio de Sesión de Usuario**:
-
-//    ```bash
-//    curl -X POST -H "Content-Type: application/json" -d '{"username": "usuario2", "password": "contraseña456"}' http://localhost:5000/api/auth/login
-//    ```
-
-//    Esto iniciará sesión con el usuario "usuario2" y la contraseña "contraseña456" y devolverá un token JWT válido que puedes usar para acceder a la ruta protegida.
 
 // 3. **Acceso a la Ruta Protegida** (sustituye `<token>` con el token JWT que obtuviste al iniciar sesión):
 
