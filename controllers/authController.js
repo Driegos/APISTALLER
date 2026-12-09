@@ -14,8 +14,8 @@ const createTransporter = () => {
   return nodemailer.createTransport({
     service: 'Gmail', // Utiliza el servicio de Gmail
     auth: {
-      user: 'dcorderom2@miumg.edu.gt', // Correo electrónico de autenticación
-      pass: 'fcovwtuwoxocxqjj', // Contraseña de aplicación de Gmail (considerar usar variables de entorno)
+      user: '*****@******', // Correo electrónico de autenticación
+      pass: '*************', // Contraseña de aplicación de Gmail (considerar usar variables de entorno)
     },
   });
 };
@@ -32,8 +32,8 @@ const sendConfirmationEmail = (user) => {
   const filePath = path.join(__dirname, '../tools/correo.html');
   const htmlContent =  fs.readFileSync(filePath, 'utf-8'); // Lee el contenido del correo desde un archivo HTML
   const mailOptions = {
-    from: 'dcorderom2@miumg.edu.gt', // Dirección de correo del remitente
-    to: 'diegomazariegoss@gmail.com', // Dirección de correo del destinatario (considerar parametrizar)
+    from: '****************', // Dirección de correo del remitente
+    to: '**********', // Dirección de correo del destinatario (considerar parametrizar)
     subject: 'Confirmación de registro', // Asunto del correo
     html: htmlContent, // Contenido HTML del correo
   };
@@ -104,33 +104,3 @@ exports.getUser = async (req, res) => {
 };
 
 
-// 1. **Registro de Usuario**:
-
-//    ```bash
-//    curl -X POST -H "Content-Type: application/json" -d '{"username": "usuario2", "password": "contraseña456"}' http://localhost:5000/api/auth/register
-//    ```
-
-//    Esto registrará un nuevo usuario con el nombre de usuario "usuario2" y la contraseña "contraseña456".
-
-
-// 3. **Acceso a la Ruta Protegida** (sustituye `<token>` con el token JWT que obtuviste al iniciar sesión):
-
-//    ```bash
-//    curl -H "x-auth-token: <token>" http://localhost:5000/api/auth/me
-//    ```
-
-//    Esto accederá a la ruta protegida y devolverá la información del usuario autenticado.
-
-// 4. **Cerrar Sesión de Usuario** (sustituye `<token>` con el token JWT que obtuviste al iniciar sesión):
-
-//    ```bash
-//    curl -X POST -H "x-auth-token: <token>" http://localhost:5000/api/auth/logout
-//    ```
-
-//    Esto cerrará la sesión del usuario al invalidar el token JWT.
-
-// 5. **Obtener una lista de Usuarios** (esto es solo un ejemplo; en un entorno de producción, probablemente desearías restringir esto a roles de administrador):
-
-//    ```bash
-//    curl -H "x-auth-token: <token>" http://localhost:5000/api/auth/users
-//    ```
